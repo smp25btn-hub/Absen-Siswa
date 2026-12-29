@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Absensi Siswa 2026 — SMP Negeri 25 Buton</title>
+  <title>Absensi Siswa 2026/2027 — SMP Negeri 25 Buton</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/html5-qrcode"></script>
   <style>
@@ -67,7 +67,7 @@
     .hero-sub {
       color: #dcebf0;
       font-size: 13.5px;
-      max-width: 460px;
+      max-width: 480px;
       margin: 0 auto;
     }
     main {
@@ -76,7 +76,7 @@
       padding: 0 14px 36px;
     }
     .container {
-      max-width: 500px;
+      max-width: 560px;
       margin: -42px auto 0;
       background: var(--card);
       padding: 24px 20px;
@@ -143,7 +143,7 @@
     }
     input, select {
       width: 100%;
-      padding: 11px 12px;
+      padding: 10px 12px;
       border: 1px solid var(--line);
       border-radius: 8px;
       font-family: inherit;
@@ -164,41 +164,28 @@
       font-weight: 800;
       font-size: 14.5px;
       cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.15s ease;
     }
-    #btn-login:hover { transform: translateY(-1px); opacity: 0.95; }
     .tabs {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
       margin-bottom: 12px;
     }
     .tab-btn {
-      flex: 1;
-      padding: 10px 6px;
+      padding: 10px 4px;
       border: 1.5px solid var(--line);
       background: #fff;
       border-radius: 10px;
       font-family: inherit;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12px;
       cursor: pointer;
       color: var(--muted);
     }
-    .tab-btn.active.masuk {
-      border-color: var(--sea);
-      background: #e6f3f6;
-      color: var(--navy);
-    }
-    .tab-btn.active.pulang {
-      border-color: var(--navy);
-      background: #e5edf3;
-      color: var(--navy);
-    }
-    .tab-btn.active.izin {
-      border-color: var(--gold);
-      background: #fff6df;
-      color: #6b4708;
-    }
+    .tab-btn.active.masuk { border-color: var(--sea); background: #e6f3f6; color: var(--navy); }
+    .tab-btn.active.pulang { border-color: var(--navy); background: #e5edf3; color: var(--navy); }
+    .tab-btn.active.izin { border-color: var(--gold); background: #fff6df; color: #6b4708; }
+    .tab-btn.active.rekap { border-color: var(--navy); background: var(--navy); color: #fff; }
     .info-rule {
       font-size: 12.5px;
       background: #fff6df;
@@ -229,20 +216,19 @@
       font-size: 14px;
     }
     #btn-start { background: var(--navy); color: #fff; }
-    #btn-start:hover { background: var(--sea); }
     #btn-stop { background: #e8eff2; color: var(--navy); }
-    #btn-simpan-izin {
+    #btn-simpan-izin, #btn-load-rekap {
       width: 100%;
       background: var(--gold);
       color: var(--navy);
-      padding: 13px;
+      padding: 12px;
       border: none;
       border-radius: 8px;
       font-family: inherit;
       font-weight: 800;
-      font-size: 14.5px;
+      font-size: 14px;
       cursor: pointer;
-      margin-top: 16px;
+      margin-top: 12px;
     }
     .status {
       padding: 12px;
@@ -250,13 +236,140 @@
       font-size: 13.5px;
       font-weight: 700;
       text-align: center;
-      margin: 14px 0 8px;
+      margin: 12px 0 8px;
       display: none;
     }
     .status.success { display: block; background: #dcfce7; color: #166534; }
     .status.duplicate { display: block; background: #fff6df; color: #6b4708; }
     .status.error, .status.not_found, .status.unauthorized { display: block; background: #fee2e2; color: #991b1b; }
     .status.loading { display: block; background: #e6f3f6; color: var(--navy); }
+
+    /* REKAP & PROGRESS BARS */
+    .rekap-switch {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .rekap-sub-btn {
+      flex: 1;
+      padding: 9px;
+      border: 1.5px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .rekap-sub-btn.active {
+      border-color: var(--sea);
+      background: #e6f3f6;
+      color: var(--navy);
+    }
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .progress-card {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+    }
+    .progress-item { margin-bottom: 12px; }
+    .progress-item:last-child { margin-bottom: 0; }
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--navy);
+    }
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      background: #dce6eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+    .fill-hadir { background: #16a34a; }
+    .fill-tepat { background: #12667a; }
+    .fill-terlambat { background: #f0b43c; }
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .mini-box {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 4px;
+      text-align: center;
+    }
+    .mini-box strong {
+      display: block;
+      font-size: 16px;
+      color: var(--navy);
+      line-height: 1.2;
+    }
+    .mini-box span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .rekap-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+    .table-wrap {
+      margin-top: 12px;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      background: #fff;
+    }
+    th, td {
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background: var(--navy);
+      color: #fff;
+      font-weight: 700;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .tag {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .tag-ok { background: #dcfce7; color: #166534; }
+    .tag-warn { background: #fff6df; color: #6b4708; }
+    .tag-bad { background: #fee2e2; color: #991b1b; }
+    .tag-info { background: #e6f3f6; color: var(--navy); }
+
     .log-section {
       margin-top: 18px;
       padding-top: 14px;
@@ -272,11 +385,11 @@
       list-style: none;
       padding: 0;
       margin: 0;
-      max-height: 210px;
+      max-height: 200px;
       overflow-y: auto;
     }
     li {
-      padding: 9px 4px;
+      padding: 8px 4px;
       border-bottom: 1px solid var(--line);
       font-size: 13px;
       display: flex;
@@ -312,9 +425,9 @@
   </div>
 
   <header class="hero">
-    <div class="pill">SMP Negeri 25 Buton • Tahun Pelajaran 2026</div>
+    <div class="pill">SMP Negeri 25 Buton • Tahun Pelajaran 2026/2027 • Semester Genap</div>
     <h1>Absensi Siswa Digital</h1>
-    <p class="hero-sub">Pemindai kehadiran barcode resmi untuk Admin dan Wali Kelas VII, VIII, dan IX.</p>
+    <p class="hero-sub">Pemindai kehadiran barcode serta rekap harian dan bulanan untuk Admin dan Wali Kelas VII, VIII, dan IX.</p>
   </header>
 
   <main>
@@ -346,13 +459,15 @@
         <div class="tabs">
           <button type="button" class="tab-btn masuk active" id="tab-masuk" onclick="setMode('masuk')">Masuk</button>
           <button type="button" class="tab-btn pulang" id="tab-pulang" onclick="setMode('pulang')">Pulang</button>
-          <button type="button" class="tab-btn izin" id="tab-izin" onclick="setMode('izin_sakit')">Izin / Sakit</button>
+          <button type="button" class="tab-btn izin" id="tab-izin" onclick="setMode('izin_sakit')">Izin/Sakit</button>
+          <button type="button" class="tab-btn rekap" id="tab-rekap" onclick="setMode('rekap')">Rekap</button>
         </div>
 
         <div class="info-rule" id="info-rule">
           Masuk dibuka <strong>06:00</strong> • Tepat waktu: <strong>06:00–07:00</strong> • Di atas 07:00: Terlambat
         </div>
 
+        <!-- PANEL SCANNER -->
         <div id="panel-scanner">
           <div id="reader"></div>
           <div class="controls">
@@ -361,6 +476,7 @@
           </div>
         </div>
 
+        <!-- PANEL IZIN / SAKIT -->
         <div id="panel-izin" class="hidden">
           <label for="pilih-kelas">Kelas</label>
           <select id="pilih-kelas" onchange="renderDropdownSiswa()"></select>
@@ -379,9 +495,79 @@
           <button type="button" id="btn-simpan-izin" onclick="simpanIzinSakit()">Simpan Keterangan</button>
         </div>
 
+        <!-- PANEL REKAP HARIAN & BULANAN -->
+        <div id="panel-rekap" class="hidden">
+          <div class="rekap-switch">
+            <button type="button" class="rekap-sub-btn active" id="btn-rekap-harian" onclick="setJenisRekap('harian')">Rekap Harian</button>
+            <button type="button" class="rekap-sub-btn" id="btn-rekap-bulanan" onclick="setJenisRekap('bulanan')">Rekap Bulanan</button>
+          </div>
+
+          <div class="filter-row">
+            <div id="wrap-tanggal">
+              <label for="rekap-tanggal">Pilih Tanggal</label>
+              <input type="date" id="rekap-tanggal" />
+            </div>
+            <div id="wrap-bulan" class="hidden">
+              <label for="rekap-bulan">Pilih Bulan</label>
+              <input type="month" id="rekap-bulan" />
+            </div>
+            <div>
+              <label for="rekap-kelas">Filter Kelas</label>
+              <select id="rekap-kelas"></select>
+            </div>
+          </div>
+
+          <button type="button" id="btn-load-rekap" onclick="muatRekap()">Tampilkan Rekap</button>
+
+          <div id="rekap-status" class="status"></div>
+
+          <div id="rekap-hasil" class="hidden">
+            <div class="progress-card">
+              <div class="progress-item">
+                <div class="progress-head">
+                  <span>Hadir (Selesai Absen Pulang)</span>
+                  <span id="txt-hadir">0% (0/0)</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill fill-hadir" id="bar-hadir"></div></div>
+              </div>
+
+              <div class="progress-item">
+                <div class="progress-head">
+                  <span>Datang Tepat Waktu (06:00–07:00)</span>
+                  <span id="txt-tepat">0% (0/0)</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill fill-tepat" id="bar-tepat"></div></div>
+              </div>
+
+              <div class="progress-item">
+                <div class="progress-head">
+                  <span>Datang Terlambat (&gt; 07:00)</span>
+                  <span id="txt-terlambat">0% (0/0)</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill fill-terlambat" id="bar-terlambat"></div></div>
+              </div>
+
+              <div class="mini-stats">
+                <div class="mini-box"><strong id="stat-belum">0</strong><span>Belum Pulang</span></div>
+                <div class="mini-box"><strong id="stat-sakit">0</strong><span>Sakit</span></div>
+                <div class="mini-box"><strong id="stat-izin">0</strong><span>Izin</span></div>
+                <div class="mini-box"><strong id="stat-alpa">0</strong><span>Alpa</span></div>
+              </div>
+              <div class="rekap-meta" id="rekap-meta">-</div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead id="rekap-thead"></thead>
+                <tbody id="rekap-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
         <div id="status" class="status"></div>
 
-        <div class="log-section">
+        <div class="log-section" id="log-section">
           <h2>Riwayat Sesi Ini</h2>
           <ul id="log-list"></ul>
         </div>
@@ -399,15 +585,33 @@
 
     const statusBox = document.getElementById("status");
     const loginStatus = document.getElementById("login-status");
+    const rekapStatus = document.getElementById("rekap-status");
     const logList = document.getElementById("log-list");
     const infoRule = document.getElementById("info-rule");
     const html5QrCode = new Html5Qrcode("reader");
 
-    let session = null; // { username, password, role, kelas }
+    let session = null;
     let currentMode = "masuk";
+    let jenisRekap = "harian";
     let isRunning = false;
     let isProcessing = false;
     let semuaSiswa = [];
+
+    function getTodayWITA() {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Makassar",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(new Date());
+      const y = parts.find(p => p.type === "year").value;
+      const m = parts.find(p => p.type === "month").value;
+      const d = parts.find(p => p.type === "day").value;
+      return { tanggal: `${y}-${m}-${d}`, bulan: `${y}-${m}` };
+    }
+    const todayWITA = getTodayWITA();
+    document.getElementById("rekap-tanggal").value = todayWITA.tanggal;
+    document.getElementById("rekap-bulan").value = todayWITA.bulan;
 
     function updateClock() {
       const now = new Date();
@@ -460,7 +664,23 @@
       document.getElementById("view-app").classList.remove("hidden");
       document.getElementById("user-info").innerHTML =
         `<strong>${session.role}</strong> • Kelas: ${session.kelas}`;
+      isiFilterKelasRekap();
       await loadSiswa();
+    }
+
+    function isiFilterKelasRekap() {
+      const sel = document.getElementById("rekap-kelas");
+      if (session.kelas === "Semua") {
+        sel.innerHTML =
+          `<option value="Semua">Semua Kelas</option>` +
+          `<option value="VII">Kelas VII</option>` +
+          `<option value="VIII">Kelas VIII</option>` +
+          `<option value="IX">Kelas IX</option>`;
+        sel.disabled = false;
+      } else {
+        sel.innerHTML = `<option value="${session.kelas}">Kelas ${session.kelas}</option>`;
+        sel.disabled = true;
+      }
     }
 
     function logout() {
@@ -524,19 +744,124 @@
       document.getElementById("tab-masuk").classList.toggle("active", mode === "masuk");
       document.getElementById("tab-pulang").classList.toggle("active", mode === "pulang");
       document.getElementById("tab-izin").classList.toggle("active", mode === "izin_sakit");
+      document.getElementById("tab-rekap").classList.toggle("active", mode === "rekap");
       statusBox.className = "status";
 
-      const isIzin = mode === "izin_sakit";
-      document.getElementById("panel-scanner").classList.toggle("hidden", isIzin);
-      document.getElementById("panel-izin").classList.toggle("hidden", !isIzin);
+      const isScan = mode === "masuk" || mode === "pulang";
+      document.getElementById("panel-scanner").classList.toggle("hidden", !isScan);
+      document.getElementById("panel-izin").classList.toggle("hidden", mode !== "izin_sakit");
+      document.getElementById("panel-rekap").classList.toggle("hidden", mode !== "rekap");
+      document.getElementById("log-section").classList.toggle("hidden", mode === "rekap");
 
-      if (isIzin) {
-        stopScanner();
-        infoRule.innerHTML = "Pilih nama siswa dan keterangan <strong>Sakit</strong> atau <strong>Izin</strong>.";
-      } else if (mode === "masuk") {
+      if (!isScan) stopScanner();
+
+      if (mode === "masuk") {
         infoRule.innerHTML = "Masuk dibuka <strong>06:00</strong> • Tepat waktu: <strong>06:00–07:00</strong> • Di atas 07:00: Terlambat";
-      } else {
+      } else if (mode === "pulang") {
         infoRule.innerHTML = "Pulang dibuka <strong>12:00–12:30</strong> • Tidak absen pulang otomatis <strong>Alpa</strong>";
+      } else if (mode === "izin_sakit") {
+        infoRule.innerHTML = "Pilih nama siswa dan keterangan <strong>Sakit</strong> atau <strong>Izin</strong>.";
+      } else {
+        infoRule.innerHTML = "Ringkasan persentase <strong>Hadir</strong>, <strong>Tepat Waktu</strong>, dan <strong>Terlambat</strong>.";
+        muatRekap();
+      }
+    }
+
+    function setJenisRekap(jenis) {
+      jenisRekap = jenis;
+      document.getElementById("btn-rekap-harian").classList.toggle("active", jenis === "harian");
+      document.getElementById("btn-rekap-bulanan").classList.toggle("active", jenis === "bulanan");
+      document.getElementById("wrap-tanggal").classList.toggle("hidden", jenis !== "harian");
+      document.getElementById("wrap-bulan").classList.toggle("hidden", jenis !== "bulanan");
+      muatRekap();
+    }
+
+    function setBar(barId, txtId, nilai, pembagi) {
+      const persen = pembagi > 0 ? Math.round((nilai / pembagi) * 100) : 0;
+      document.getElementById(barId).style.width = Math.min(persen, 100) + "%";
+      document.getElementById(txtId).textContent = `${persen}% (${nilai}/${pembagi})`;
+    }
+
+    function badgeClass(label) {
+      if (label === "Hadir" || label === "Tepat Waktu") return "tag tag-ok";
+      if (label === "Terlambat" || label === "Belum hadir") return "tag tag-warn";
+      if (label === "Alpa") return "tag tag-bad";
+      return "tag tag-info";
+    }
+
+    async function muatRekap() {
+      const hasilEl = document.getElementById("rekap-hasil");
+      hasilEl.classList.add("hidden");
+      showElStatus(rekapStatus, "Memuat data rekap...", "loading");
+
+      try {
+        const result = await postGAS({
+          mode: "rekap",
+          jenis: jenisRekap,
+          tanggal: document.getElementById("rekap-tanggal").value,
+          bulan: document.getElementById("rekap-bulan").value,
+          kelasFilter: document.getElementById("rekap-kelas").value,
+          username: session.username,
+          password: session.password
+        });
+
+        if (result.status === "unauthorized") {
+          logout();
+          return;
+        }
+        if (result.status !== "success") {
+          showElStatus(rekapStatus, result.message || "Gagal memuat rekap.", "error");
+          return;
+        }
+
+        rekapStatus.className = "status";
+        const s = result.summary;
+        const pembagi = result.jenis === "harian" ? s.totalSiswa : s.totalCatatan;
+
+        setBar("bar-hadir", "txt-hadir", s.hadir, pembagi);
+        setBar("bar-tepat", "txt-tepat", s.tepatWaktu, pembagi);
+        setBar("bar-terlambat", "txt-terlambat", s.terlambat, pembagi);
+
+        document.getElementById("stat-belum").textContent = s.belumPulang;
+        document.getElementById("stat-sakit").textContent = s.sakit;
+        document.getElementById("stat-izin").textContent = s.izin;
+        document.getElementById("stat-alpa").textContent = s.alpa;
+
+        if (result.jenis === "harian") {
+          document.getElementById("rekap-meta").textContent =
+            `Tanggal: ${result.periode} • Kelas: ${result.kelas} • Total Siswa: ${s.totalSiswa}`;
+          document.getElementById("rekap-thead").innerHTML =
+            `<tr><th>Nama</th><th>Kls</th><th>Masuk</th><th>Ket. Pagi</th><th>Pulang</th><th>Status</th></tr>`;
+          document.getElementById("rekap-tbody").innerHTML = result.detail.map(r => `
+            <tr>
+              <td><strong>${r.nama}</strong></td>
+              <td>${r.kelas}</td>
+              <td>${r.jamMasuk}</td>
+              <td><span class="${badgeClass(r.ketPagi)}">${r.ketPagi}</span></td>
+              <td>${r.jamPulang}</td>
+              <td><span class="${badgeClass(r.kehadiran)}">${r.kehadiran}</span></td>
+            </tr>`).join("");
+        } else {
+          document.getElementById("rekap-meta").textContent =
+            `Bulan: ${result.periode} • Kelas: ${result.kelas} • Hari Tercatat: ${s.hariAktif} • Total Catatan: ${s.totalCatatan}`;
+          document.getElementById("rekap-thead").innerHTML =
+            `<tr><th>Nama</th><th>Kls</th><th>H</th><th>TW</th><th>TL</th><th>S</th><th>I</th><th>A</th></tr>`;
+          document.getElementById("rekap-tbody").innerHTML = result.detail.map(r => `
+            <tr>
+              <td><strong>${r.nama}</strong></td>
+              <td>${r.kelas}</td>
+              <td><strong>${r.hadir}</strong></td>
+              <td>${r.tepatWaktu}</td>
+              <td>${r.terlambat}</td>
+              <td>${r.sakit}</td>
+              <td>${r.izin}</td>
+              <td>${r.alpa}</td>
+            </tr>`).join("");
+        }
+
+        hasilEl.classList.remove("hidden");
+      } catch (err) {
+        showElStatus(rekapStatus, "Gagal terhubung ke server. Pastikan Code.gs sudah di-deploy versi baru.", "error");
       }
     }
 

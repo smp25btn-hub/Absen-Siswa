@@ -3,112 +3,396 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Absensi Siswa 2026</title>
+  <title>Absensi Siswa 2026 — SMP Negeri 25 Buton</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/html5-qrcode"></script>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; padding: 14px; background: #f1f5f9; color: #0f172a; }
-    .container { max-width: 480px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
-    h1 { font-size: 20px; margin: 0 0 4px; text-align: center; }
-    .subtitle { text-align: center; font-size: 13px; color: #64748b; margin-bottom: 16px; }
-    .clock { text-align: center; font-size: 13px; color: #475569; margin-bottom: 12px; }
-    .user-bar { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; font-size: 13px; }
-    .btn-logout { background: #ef4444; color: #fff; border: none; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; color: #334155; }
-    input, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
-    #btn-login { width: 100%; margin-top: 14px; padding: 12px; border: none; border-radius: 8px; background: #0f172a; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
-    .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
-    .tab-btn { flex: 1; padding: 10px 6px; border: 2px solid #cbd5e1; background: #fff; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; color: #334155; }
-    .tab-btn.active.masuk { border-color: #16a34a; background: #dcfce7; color: #166534; }
-    .tab-btn.active.pulang { border-color: #2563eb; background: #dbeafe; color: #1e40af; }
-    .tab-btn.active.izin { border-color: #d97706; background: #fef3c7; color: #92400e; }
-    .info-rule { font-size: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; margin-bottom: 12px; color: #334155; text-align: center; }
-    #reader { width: 100%; border-radius: 12px; overflow: hidden; margin-bottom: 12px; background: #000; }
+    :root {
+      --navy: #0c2a43;
+      --navy-dark: #081d30;
+      --sea: #12667a;
+      --gold: #f0b43c;
+      --gold-soft: #ffd77e;
+      --bg: #f3f7f8;
+      --card: #ffffff;
+      --text: #1b2b38;
+      --muted: #566b7a;
+      --line: #d9e4e8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+    .topbar {
+      background: var(--navy-dark);
+      color: #c5d5e0;
+      font-size: 12px;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2px 24px;
+      text-align: center;
+    }
+    .topbar a { color: var(--gold-soft); text-decoration: none; }
+    .hero {
+      background: linear-gradient(120deg, var(--navy), var(--sea));
+      color: #fff;
+      padding: 32px 20px 68px;
+      text-align: center;
+    }
+    .pill {
+      color: var(--gold-soft);
+      font-weight: 700;
+      font-size: 12.5px;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+    }
+    .hero h1 {
+      font-size: clamp(24px, 5vw, 34px);
+      line-height: 1.15;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+    .hero-sub {
+      color: #dcebf0;
+      font-size: 13.5px;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+    main {
+      flex: 1;
+      width: 100%;
+      padding: 0 14px 36px;
+    }
+    .container {
+      max-width: 500px;
+      margin: -42px auto 0;
+      background: var(--card);
+      padding: 24px 20px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      box-shadow: 0 16px 40px #0c2a4320;
+      position: relative;
+    }
+    .kicker {
+      display: block;
+      width: 44px;
+      height: 4px;
+      background: var(--gold);
+      margin: 0 auto 12px;
+      border-radius: 2px;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .clock {
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--sea);
+      background: #eef5f7;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-bottom: 12px;
+    }
+    .user-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--navy);
+    }
+    .btn-logout {
+      background: #fff;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-logout:hover { background: #fee2e2; }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 12px 0 5px;
+      color: var(--navy);
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+    }
+    input:focus, select:focus { border-color: var(--sea); }
+    #btn-login {
+      width: 100%;
+      margin-top: 18px;
+      padding: 13px;
+      border: none;
+      border-radius: 8px;
+      background: var(--gold);
+      color: var(--navy);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 14.5px;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    #btn-login:hover { transform: translateY(-1px); opacity: 0.95; }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px 6px;
+      border: 1.5px solid var(--line);
+      background: #fff;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .tab-btn.active.masuk {
+      border-color: var(--sea);
+      background: #e6f3f6;
+      color: var(--navy);
+    }
+    .tab-btn.active.pulang {
+      border-color: var(--navy);
+      background: #e5edf3;
+      color: var(--navy);
+    }
+    .tab-btn.active.izin {
+      border-color: var(--gold);
+      background: #fff6df;
+      color: #6b4708;
+    }
+    .info-rule {
+      font-size: 12.5px;
+      background: #fff6df;
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      color: #6b4708;
+      text-align: center;
+      line-height: 1.45;
+    }
+    #reader {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      background: var(--navy-dark);
+      border: 2px solid var(--line);
+    }
     .controls { display: flex; gap: 8px; margin-bottom: 12px; }
-    button.action { flex: 1; padding: 11px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px; }
-    #btn-start { background: #0f172a; color: #fff; }
-    #btn-stop { background: #e2e8f0; color: #334155; }
-    #btn-simpan-izin { width: 100%; background: #d97706; color: #fff; padding: 12px; border: none; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 12px; }
-    .status { padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 600; text-align: center; margin: 12px 0; display: none; }
+    button.action {
+      flex: 1;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    #btn-start { background: var(--navy); color: #fff; }
+    #btn-start:hover { background: var(--sea); }
+    #btn-stop { background: #e8eff2; color: var(--navy); }
+    #btn-simpan-izin {
+      width: 100%;
+      background: var(--gold);
+      color: var(--navy);
+      padding: 13px;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 14.5px;
+      cursor: pointer;
+      margin-top: 16px;
+    }
+    .status {
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+      margin: 14px 0 8px;
+      display: none;
+    }
     .status.success { display: block; background: #dcfce7; color: #166534; }
-    .status.duplicate { display: block; background: #fef9c3; color: #854d0e; }
+    .status.duplicate { display: block; background: #fff6df; color: #6b4708; }
     .status.error, .status.not_found, .status.unauthorized { display: block; background: #fee2e2; color: #991b1b; }
-    .status.loading { display: block; background: #e0f2fe; color: #075985; }
-    h2 { font-size: 15px; margin: 14px 0 8px; color: #334155; }
-    ul { list-style: none; padding: 0; margin: 0; max-height: 200px; overflow-y: auto; }
-    li { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; font-size: 13px; display: flex; justify-content: space-between; gap: 8px; }
-    .badge { font-size: 11px; padding: 2px 6px; border-radius: 6px; background: #f1f5f9; font-weight: 600; white-space: nowrap; }
+    .status.loading { display: block; background: #e6f3f6; color: var(--navy); }
+    .log-section {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 2px solid var(--navy);
+    }
+    h2 {
+      font-size: 14.5px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--navy);
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+    li {
+      padding: 9px 4px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #eef5f7;
+      color: var(--navy);
+      font-weight: 700;
+      white-space: nowrap;
+    }
     .hidden { display: none; }
+    footer {
+      background: var(--navy);
+      color: #c5d5e0;
+      padding: 22px 16px;
+      border-top: 5px solid var(--gold);
+      font-size: 12.5px;
+      text-align: center;
+    }
+    footer strong { color: #fff; font-size: 14px; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Absensi Siswa 2026</h1>
+  <div class="topbar">
+    <span>Kec. Kapontori, Kab. Buton, Sulawesi Tenggara 93755</span>
+    <span>Email: <a href="mailto:smpn25btn@gmail.com">smpn25btn@gmail.com</a></span>
+  </div>
 
-    <!-- HALAMAN LOGIN -->
-    <div id="view-login">
-      <div class="subtitle">Masuk menggunakan akun Admin atau Wali Kelas</div>
-      <label for="login-user">Username</label>
-      <input type="text" id="login-user" placeholder="Contoh: wali7 atau admin" autocomplete="username" />
+  <header class="hero">
+    <div class="pill">SMP Negeri 25 Buton • Tahun Pelajaran 2026</div>
+    <h1>Absensi Siswa Digital</h1>
+    <p class="hero-sub">Pemindai kehadiran barcode resmi untuk Admin dan Wali Kelas VII, VIII, dan IX.</p>
+  </header>
 
-      <label for="login-pass">Password</label>
-      <input type="password" id="login-pass" placeholder="Masukkan password" autocomplete="current-password" />
+  <main>
+    <div class="container">
+      <span class="kicker"></span>
 
-      <button type="button" id="btn-login" onclick="prosesLogin()">Masuk</button>
-      <div id="login-status" class="status"></div>
-    </div>
+      <!-- HALAMAN LOGIN -->
+      <div id="view-login">
+        <div class="subtitle">Masuk menggunakan akun <strong>Admin</strong> atau <strong>Wali Kelas</strong></div>
+        <label for="login-user">Username</label>
+        <input type="text" id="login-user" placeholder="Contoh: wali7 atau admin" autocomplete="username" />
 
-    <!-- HALAMAN UTAMA (SETELAH LOGIN) -->
-    <div id="view-app" class="hidden">
-      <div class="clock" id="clock">Memuat jam WITA...</div>
+        <label for="login-pass">Password</label>
+        <input type="password" id="login-pass" placeholder="Masukkan password" autocomplete="current-password" />
 
-      <div class="user-bar">
-        <span id="user-info"><strong>-</strong></span>
-        <button type="button" class="btn-logout" onclick="logout()">Keluar</button>
+        <button type="button" id="btn-login" onclick="prosesLogin()">Masuk ke Aplikasi</button>
+        <div id="login-status" class="status"></div>
       </div>
 
-      <div class="tabs">
-        <button type="button" class="tab-btn masuk active" id="tab-masuk" onclick="setMode('masuk')">Masuk</button>
-        <button type="button" class="tab-btn pulang" id="tab-pulang" onclick="setMode('pulang')">Pulang</button>
-        <button type="button" class="tab-btn izin" id="tab-izin" onclick="setMode('izin_sakit')">Izin / Sakit</button>
-      </div>
+      <!-- HALAMAN UTAMA (SETELAH LOGIN) -->
+      <div id="view-app" class="hidden">
+        <div class="clock" id="clock">Memuat jam WITA...</div>
 
-      <div class="info-rule" id="info-rule">
-        Masuk dibuka 06:00 • Tepat waktu: 06:00–07:00 • Di atas 07:00: Terlambat
-      </div>
+        <div class="user-bar">
+          <span id="user-info"><strong>-</strong></span>
+          <button type="button" class="btn-logout" onclick="logout()">Keluar</button>
+        </div>
 
-      <div id="panel-scanner">
-        <div id="reader"></div>
-        <div class="controls">
-          <button class="action" id="btn-start" onclick="startScanner()">Mulai Kamera</button>
-          <button class="action" id="btn-stop" onclick="stopScanner()">Berhenti</button>
+        <div class="tabs">
+          <button type="button" class="tab-btn masuk active" id="tab-masuk" onclick="setMode('masuk')">Masuk</button>
+          <button type="button" class="tab-btn pulang" id="tab-pulang" onclick="setMode('pulang')">Pulang</button>
+          <button type="button" class="tab-btn izin" id="tab-izin" onclick="setMode('izin_sakit')">Izin / Sakit</button>
+        </div>
+
+        <div class="info-rule" id="info-rule">
+          Masuk dibuka <strong>06:00</strong> • Tepat waktu: <strong>06:00–07:00</strong> • Di atas 07:00: Terlambat
+        </div>
+
+        <div id="panel-scanner">
+          <div id="reader"></div>
+          <div class="controls">
+            <button class="action" id="btn-start" onclick="startScanner()">Mulai Kamera</button>
+            <button class="action" id="btn-stop" onclick="stopScanner()">Berhenti</button>
+          </div>
+        </div>
+
+        <div id="panel-izin" class="hidden">
+          <label for="pilih-kelas">Kelas</label>
+          <select id="pilih-kelas" onchange="renderDropdownSiswa()"></select>
+
+          <label for="pilih-siswa">Nama Siswa</label>
+          <select id="pilih-siswa">
+            <option value="">-- Pilih Kelas --</option>
+          </select>
+
+          <label for="pilih-ket">Keterangan</label>
+          <select id="pilih-ket">
+            <option value="Sakit">Sakit</option>
+            <option value="Izin">Izin</option>
+          </select>
+
+          <button type="button" id="btn-simpan-izin" onclick="simpanIzinSakit()">Simpan Keterangan</button>
+        </div>
+
+        <div id="status" class="status"></div>
+
+        <div class="log-section">
+          <h2>Riwayat Sesi Ini</h2>
+          <ul id="log-list"></ul>
         </div>
       </div>
-
-      <div id="panel-izin" class="hidden">
-        <label for="pilih-kelas">Kelas</label>
-        <select id="pilih-kelas" onchange="renderDropdownSiswa()"></select>
-
-        <label for="pilih-siswa">Nama Siswa</label>
-        <select id="pilih-siswa">
-          <option value="">-- Pilih Kelas --</option>
-        </select>
-
-        <label for="pilih-ket">Keterangan</label>
-        <select id="pilih-ket">
-          <option value="Sakit">Sakit</option>
-          <option value="Izin">Izin</option>
-        </select>
-
-        <button type="button" id="btn-simpan-izin" onclick="simpanIzinSakit()">Simpan Keterangan</button>
-      </div>
-
-      <div id="status" class="status"></div>
-
-      <h2>Riwayat Sesi Ini</h2>
-      <ul id="log-list"></ul>
     </div>
-  </div>
+  </main>
+
+  <footer>
+    <strong>SMP NEGERI 25 BUTON</strong><br>
+    Lambusango, Kec. Kapontori, Kab. Buton, Sulawesi Tenggara 93755
+  </footer>
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzNITAOwzlY2tc9G7tE7YNRW400Tx0K9vFH2AVzy5930lDxw410DngOLk9vp4psEix2/exec";
@@ -248,11 +532,11 @@
 
       if (isIzin) {
         stopScanner();
-        infoRule.textContent = "Pilih nama siswa dan keterangan Sakit atau Izin.";
+        infoRule.innerHTML = "Pilih nama siswa dan keterangan <strong>Sakit</strong> atau <strong>Izin</strong>.";
       } else if (mode === "masuk") {
-        infoRule.textContent = "Masuk dibuka 06:00 • Tepat waktu: 06:00–07:00 • Di atas 07:00: Terlambat";
+        infoRule.innerHTML = "Masuk dibuka <strong>06:00</strong> • Tepat waktu: <strong>06:00–07:00</strong> • Di atas 07:00: Terlambat";
       } else {
-        infoRule.textContent = "Pulang dibuka 12:00–12:30 • Tidak absen pulang otomatis Alpa";
+        infoRule.innerHTML = "Pulang dibuka <strong>12:00–12:30</strong> • Tidak absen pulang otomatis <strong>Alpa</strong>";
       }
     }
 

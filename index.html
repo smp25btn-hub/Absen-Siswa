@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Absensi Siswa 2026/2027 — SMP Negeri 25 Buton</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/html5-qrcode"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     :root {
       --navy: #0c2a43;
@@ -617,7 +617,7 @@
       const now = new Date();
       const tgl = now.toLocaleDateString("id-ID", { timeZone: "Asia/Makassar", weekday: "long", day: "numeric", month: "long", year: "numeric" });
       const jam = now.toLocaleTimeString("id-ID", { timeZone: "Asia/Makassar", hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      document.getElementById("clock").textContent = `${tgl} • ${jam} WITA`;
+      document.getElementById("clock").textContent = `${tgl} • ${esc(jam)} WITA`;
     }
     setInterval(updateClock, 1000);
     updateClock();
@@ -625,6 +625,12 @@
     function showElStatus(el, text, type) {
       el.textContent = text;
       el.className = "status " + type;
+    }
+
+    // Cegah data dari server dijalankan sebagai kode HTML
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"']/g, c =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
 
     async function postGAS(payload) {
@@ -648,7 +654,8 @@
       try {
         const result = await postGAS({ mode: "login", username, password });
         if (result.status === "success") {
-          session = { username, password, role: result.user.role, kelas: result.user.kelas };
+          session = { token: result.token, role: result.user.role, kelas: result.user.kelas };
+          document.getElementById("login-pass").value = "";
           localStorage.setItem("absen_session", JSON.stringify(session));
           bukaAplikasi();
         } else {
@@ -663,7 +670,7 @@
       document.getElementById("view-login").classList.add("hidden");
       document.getElementById("view-app").classList.remove("hidden");
       document.getElementById("user-info").innerHTML =
-        `<strong>${session.role}</strong> • Kelas: ${session.kelas}`;
+        `<strong>${esc(session.role)}</strong> • Kelas: ${esc(session.kelas)}`;
       isiFilterKelasRekap();
       await loadSiswa();
     }
@@ -678,12 +685,15 @@
           `<option value="IX">Kelas IX</option>`;
         sel.disabled = false;
       } else {
-        sel.innerHTML = `<option value="${session.kelas}">Kelas ${session.kelas}</option>`;
+        sel.innerHTML = `<option value="${esc(session.kelas)}">Kelas ${esc(session.kelas)}</option>`;
         sel.disabled = true;
       }
     }
 
     function logout() {
+      if (session && session.token) {
+        postGAS({ mode: "logout", token: session.token }).catch(() => {});
+      }
       stopScanner();
       session = null;
       localStorage.removeItem("absen_session");
@@ -696,8 +706,14 @@
 
     const saved = localStorage.getItem("absen_session");
     if (saved) {
-      session = JSON.parse(saved);
-      bukaAplikasi();
+      try { session = JSON.parse(saved); } catch (e) { session = null; }
+      if (session && session.token) {
+        bukaAplikasi();
+      } else {
+        // Sesi lama masih menyimpan password: hapus
+        session = null;
+        localStorage.removeItem("absen_session");
+      }
     }
 
     async function loadSiswa() {
@@ -706,8 +722,7 @@
       try {
         const result = await postGAS({
           mode: "get_siswa",
-          username: session.username,
-          password: session.password
+          token: session.token
         });
         if (result.status === "success") {
           semuaSiswa = result.siswa;
@@ -716,7 +731,7 @@
             selectKelas.innerHTML = `<option value="${kelasUnik[0]}">Kelas ${kelasUnik[0]}</option>`;
           } else {
             selectKelas.innerHTML = `<option value="">-- Pilih Kelas --</option>` +
-              kelasUnik.map(k => `<option value="${k}">Kelas ${k}</option>`).join("");
+              kelasUnik.map(k => `<option value="${esc(k)}">Kelas ${esc(k)}</option>`).join("");
           }
           renderDropdownSiswa();
         } else if (result.status === "unauthorized") {
@@ -736,7 +751,7 @@
       }
       const filtered = semuaSiswa.filter(s => s.kelas === kelasDipilih);
       selectSiswa.innerHTML = `<option value="">-- Pilih Nama Siswa --</option>` +
-        filtered.map(s => `<option value="${s.nis}">${s.nama} (${s.nis})</option>`).join("");
+        filtered.map(s => `<option value="${esc(s.nis)}">${esc(s.nama)} (${esc(s.nis)})</option>`).join("");
     }
 
     function setMode(mode) {
@@ -801,8 +816,7 @@
           tanggal: document.getElementById("rekap-tanggal").value,
           bulan: document.getElementById("rekap-bulan").value,
           kelasFilter: document.getElementById("rekap-kelas").value,
-          username: session.username,
-          password: session.password
+          token: session.token
         });
 
         if (result.status === "unauthorized") {
@@ -834,12 +848,12 @@
             `<tr><th>Nama</th><th>Kls</th><th>Masuk</th><th>Ket. Pagi</th><th>Pulang</th><th>Status</th></tr>`;
           document.getElementById("rekap-tbody").innerHTML = result.detail.map(r => `
             <tr>
-              <td><strong>${r.nama}</strong></td>
-              <td>${r.kelas}</td>
-              <td>${r.jamMasuk}</td>
-              <td><span class="${badgeClass(r.ketPagi)}">${r.ketPagi}</span></td>
-              <td>${r.jamPulang}</td>
-              <td><span class="${badgeClass(r.kehadiran)}">${r.kehadiran}</span></td>
+              <td><strong>${esc(r.nama)}</strong></td>
+              <td>${esc(r.kelas)}</td>
+              <td>${esc(r.jamMasuk)}</td>
+              <td><span class="${badgeClass(r.ketPagi)}">${esc(r.ketPagi)}</span></td>
+              <td>${esc(r.jamPulang)}</td>
+              <td><span class="${badgeClass(r.kehadiran)}">${esc(r.kehadiran)}</span></td>
             </tr>`).join("");
         } else {
           document.getElementById("rekap-meta").textContent =
@@ -848,14 +862,14 @@
             `<tr><th>Nama</th><th>Kls</th><th>H</th><th>TW</th><th>TL</th><th>S</th><th>I</th><th>A</th></tr>`;
           document.getElementById("rekap-tbody").innerHTML = result.detail.map(r => `
             <tr>
-              <td><strong>${r.nama}</strong></td>
-              <td>${r.kelas}</td>
-              <td><strong>${r.hadir}</strong></td>
-              <td>${r.tepatWaktu}</td>
-              <td>${r.terlambat}</td>
-              <td>${r.sakit}</td>
-              <td>${r.izin}</td>
-              <td>${r.alpa}</td>
+              <td><strong>${esc(r.nama)}</strong></td>
+              <td>${esc(r.kelas)}</td>
+              <td><strong>${esc(r.hadir)}</strong></td>
+              <td>${esc(r.tepatWaktu)}</td>
+              <td>${esc(r.terlambat)}</td>
+              <td>${esc(r.sakit)}</td>
+              <td>${esc(r.izin)}</td>
+              <td>${esc(r.alpa)}</td>
             </tr>`).join("");
         }
 
@@ -877,7 +891,7 @@
 
     function addLog(nama, kelas, info, jam) {
       const li = document.createElement("li");
-      li.innerHTML = `<span><strong>${nama}</strong> (${kelas})</span><span class="badge">${info} • ${jam}</span>`;
+      li.innerHTML = `<span><strong>${esc(nama)}</strong> (${esc(kelas)})</span><span class="badge">${esc(info)} • ${esc(jam)}</span>`;
       logList.prepend(li);
     }
 
@@ -885,8 +899,7 @@
       showElStatus(statusBox, "Menyimpan data...", "loading");
       try {
         const result = await postGAS({
-          username: session.username,
-          password: session.password,
+          token: session.token,
           ...extraPayload
         });
 
